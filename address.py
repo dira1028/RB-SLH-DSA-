@@ -1,10 +1,5 @@
-WOTS_HASH = 0
-WOTS_PK = 1
-TREE = 2
-FORS_TREE = 3
-FORS_ROOTS = 4
-WOTS_PRF = 5
-FORS_PRF = 6
+from config import *
+
 
 class ADRS:
     def __init__(self):
@@ -38,7 +33,11 @@ class ADRS:
         
     def getTreeIndex(self):
         return int.from_bytes(self.adrs[28:32], 'big')
-        
+
+    def copy(self):
+        new_adrs = ADRS()
+        new_adrs.adrs = self.adrs.copy()
+        return new_adrs
         
 
 

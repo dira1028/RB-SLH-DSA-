@@ -1,49 +1,27 @@
-from address import ADRS
-from Crypto.Hash import SHAKE256
-
-#임시선언
-n=3
-m=2
-#임시선언 끝
-
-#"seed: bytes"는 입력 인자를 bytes로만 받게
+from config import *
 
 
+def chain(X: bytes, i: int, s: int, PK_seed: bytes, adrs: ADRS) -> bytes:
+    tmp = X
 
-class PK:
-    seed: bytes  # n bytes
-    root: bytes  # n bytes
+    for j in range(i, i + s):
+        adrs.setHashAddress(j)
+        tmp = F(PK_seed, adrs.getAddress(), tmp)
 
-class SK:
-    seed: bytes  # n bytes
-    prf: bytes   # n bytes
-    pk: PK 
+    return tmp
 
-def H(PK_seed, ADRS: bytes, M2: bytes, n: int = 32) -> bytes:
-    shake = SHAKE256.new(PK_seed + ADRS + M2)
-    return shake.read(n)
+def wots_pkgen(SK_seed: bytes, PK_seed: bytes, adrs: ADRS) -> bytes:
+    tmp = []
+    skADRS = adrs.copy(adrs)
+    skADRS.setTypeAndClear(WOTS_PRF)
+    skADRS.setKeyPairAddress(adrs.getKeyPairAddress())
 
-def H_msg(R,PK_seed,PK_root,M):
-    shake = SHAKE256.new(R+PK_seed+PK_root+M)
-    return shake.read(m)
-
-def PRF(PK_seed,SK_seed,ADRS):
-    shake = SHAKE256()
-
-
-shake = SHAKE256.new(b"\x00" * 32)
-print(shake.read(32))
-
-
-
-
-
-
-
-
-# def base_2b(X : bytearray, b: int, out_len: int):
-#     baseb=[]
-#     baseb.append[3]
-#     print(baseb)
-
-
+    for i in range(length):
+        skADRS.setChainAddress(i)
+        sk = PRF(PK_seed, SK_seed, skADRS.getAddress())
+        adrs.setChainAddress(i)
+        tmp.append(chain(sk, 0, w - 1, PK_seed, adrs))
+    wotspkADRS = adrs.copy(adrs)
+    wotspkADRS.setTypeAndClear(WOTS_PK)
+    wotspkADRS.setKeyPairAddress(adrs.getKeyPairAddress())
+    pk = T_l(PK_seed, wotspkADRS.getAddress(), b''.join(tmp))
